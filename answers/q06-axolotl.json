@@ -1,0 +1,20 @@
+{
+  "id": "q06-axolotl",
+  "question": "Find all axolotl datasets.",
+  "answer_type": "ids",
+  "computed": "2026-12-09",
+  "definition": {
+    "species": "axolotl"
+  },
+  "traps": "BIL answers \"no hits\" with HTTP 404; the correct answer is an empty list.",
+  "decision": null,
+  "decided": null,
+  "steps": [
+    "species set 'axolotl' holds no BIL species string -> 0 (no query sent)",
+    "intersection of the above -> 0 candidates",
+    "exact record checks: kept 0, excluded 0"
+  ],
+  "excluded": {},
+  "answer": [],
+  "n": 0
+}

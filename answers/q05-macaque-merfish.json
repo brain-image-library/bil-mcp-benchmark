@@ -1,0 +1,34 @@
+{
+  "id": "q05-macaque-merfish",
+  "question": "Find all MERFISH datasets of macaque tissue.",
+  "answer_type": "ids",
+  "computed": "2026-12-09",
+  "definition": {
+    "species": "macaque",
+    "technique": "MERFISH"
+  },
+  "traps": "macaque spellings.",
+  "decision": null,
+  "decided": null,
+  "steps": [
+    "GET https://api.brainimagelibrary.org/query/specimen?species=macaque -> 163",
+    "GET https://api.brainimagelibrary.org/query/specimen?species=rhesus+macaque -> 86",
+    "GET https://api.brainimagelibrary.org/query/specimen?species=macaca+mulatta -> 209",
+    "GET https://api.brainimagelibrary.org/query/specimen?species=m.+mulatta+%28rhesus+macaque%29 -> 0",
+    "GET https://api.brainimagelibrary.org/query/specimen?species=macaca+nemestrina -> 479",
+    "GET https://api.brainimagelibrary.org/query/specimen?species=pig-tailed+macaque -> 43",
+    "GET https://api.brainimagelibrary.org/query/specimen?species=crab-eating+macaque -> 12",
+    "GET https://api.brainimagelibrary.org/query/dataset?technique=MERFISH -> 280 (substring, case-insensitive)",
+    "intersection of the above -> 5 candidates",
+    "exact record checks: kept 5, excluded 0"
+  ],
+  "excluded": {},
+  "answer": [
+    "ace-dud-vex",
+    "ace-dud-vow",
+    "ace-dud-wag",
+    "ace-dud-war",
+    "ace-dud-was"
+  ],
+  "n": 5
+}

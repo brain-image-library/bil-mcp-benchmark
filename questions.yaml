@@ -1,0 +1,156 @@
+# Benchmark questions for bil-mcp, with machine-readable definitions of the correct answer.
+#
+# The answers are computed from the live BIL API by build_answers.py, which does NOT use bil-mcp code
+# (so the answer key does not copy the server's behaviour). Output: answers/<id>.json
+#
+# How a definition is evaluated:
+#   1. Candidate ids come from cheap BIL GET queries, one per criterion (substring matches).
+#   2. Every candidate record is retrieved (POST /retrieve) and checked exactly against the criteria.
+#   Exceptions: `fulltext_all` has no record check (BIL does not document which fields fulltext covers).
+#
+# Criteria (all AND-ed):
+#   species:       name of a set under species_sets; a dataset matches if ANY specimen's species
+#                  (lowercased, trimmed) is in the set
+#   sex:           ANY specimen has exactly this sex (case-insensitive)
+#   sex_all:       EVERY specimen has exactly this sex
+#   technique:     Dataset.technique equals this value (case-insensitive, trimmed)
+#   consortium:    Submission.consortium contains this text (case-insensitive)
+#   contributors:  ANY contributor name equals one of these (case-insensitive, trimmed)
+#   bildate_year:  Submission.bildate starts with this year
+#   ncbitaxonomy:  ANY specimen's ncbitaxonomy contains this text
+#   fulltext_all:  every word returns the dataset from /query/fulltext (intersection)
+#   words_in_fields: {fields: [...], words: [...]} every word appears in at least one of the Dataset fields
+#   record_regex_all: [regex, ...] every regex (case-insensitive) matches somewhere in the whole record;
+#                  candidates are ALL BIL datasets (every record is read)
+#
+# `decided:` records a decision already taken, with date and who decided (shown to curators).
+# A question with `decision:` has an open choice; `alternatives:` are computed too, so the effect is visible.
+
+species_sets:
+  human: [human, homo sapiens]
+  macaque: [macaque, rhesus macaque, macaca mulatta, m. mulatta (rhesus macaque), macaca nemestrina,
+            pig-tailed macaque, crab-eating macaque]
+  lab_mouse: [mouse, mus musculus, mus musculus (house mouse)]
+  marmoset: [marmoset, common marmoset, callithrix jacchus (common marmoset)]
+  cynomolgus: [crab-eating macaque]
+  zebrafish: [zebrafish]
+  axolotl: []
+  invertebrates: [fruit fly, clonal raider ant, ooceraea biroi, spider, ciona robusta]
+
+questions:
+  - id: q01-bican-patchseq-human
+    question: Find all BICAN Patch-seq datasets from humans at BIL.
+    answer_type: ids
+    criteria: {species: human, technique: Patch-seq, consortium: BICAN}
+    traps: Patch-seq is also stored as "PATCH-Seq"; human is stored as "human" and "homo sapiens".
+
+  - id: q02-male-macaque
+    question: Find all datasets from male macaques.
+    answer_type: ids
+    criteria: {species: macaque, sex: Male}
+    traps: sex=Male also matches Female in BIL; macaques have 7 spellings across 3 species.
+    decision: A dataset can hold several specimens. Count it if ANY specimen is male, or only if ALL are?
+    alternatives:
+      - name: all_specimens_male
+        criteria: {species: macaque, sex_all: Male}
+
+  - id: q03-human-merfish
+    question: Find all datasets of human tissue acquired with MERFISH.
+    answer_type: ids
+    criteria: {species: human, technique: MERFISH}
+    traps: human is stored as "human" and "homo sapiens".
+
+  - id: q04-female-human-merfish
+    question: Find all MERFISH datasets from female human donors.
+    answer_type: ids
+    criteria: {species: human, technique: MERFISH, sex: Female}
+    traps: sex substring; species spellings.
+
+  - id: q05-macaque-merfish
+    question: Find all MERFISH datasets of macaque tissue.
+    answer_type: ids
+    criteria: {species: macaque, technique: MERFISH}
+    traps: macaque spellings.
+
+  - id: q06-axolotl
+    question: Find all axolotl datasets.
+    answer_type: ids
+    criteria: {species: axolotl}
+    traps: BIL answers "no hits" with HTTP 404; the correct answer is an empty list.
+
+  - id: q07-gradinaru-lab-mouse
+    question: Find all lab mouse datasets from Viviana Gradinaru's lab.
+    answer_type: ids
+    criteria: {species: lab_mouse, contributors: ["Gradinaru, Viviana", "Viviana Gradinaru", "Gradinaru Lab"]}
+    traps: species=mouse also matches "Spiny Mouse" (155 Gradinaru datasets); the name has 3 spellings.
+
+  - id: q08-cynomolgus
+    question: Find all datasets from cynomolgus monkeys (Macaca fascicularis).
+    answer_type: ids
+    criteria: {species: cynomolgus}
+    traps: BIL stores this species only as "crab-eating macaque"; "cynomolgus" and "fascicularis" find nothing.
+
+  - id: q09-hippocampus-and-cortex
+    question: Find datasets whose description mentions both hippocampus and cortex.
+    answer_type: ids
+    criteria: {record_regex_all: ['hippocamp', 'cort(?:ex|ices|ical)']}
+    traps: >-
+      Multi-word fulltext is OR in BIL ("hippocampus cortex" returns ~1800). Fulltext is also not a plain
+      substring search ("neocortex" returns more datasets than "cortex"), so it cannot be trusted to find
+      every word form; the answer is computed by reading every BIL record.
+    decided: >-
+      2026-12-09 (Kasia): any word form of hippocampus or cortex, anywhere in the dataset's metadata,
+      counts; the two words may be in different fields (e.g. cortex in the title, hippocampal in the abstract).
+    decision: >-
+      Does "subcortical" count as a mention of cortex? The alternative leaves out datasets whose only
+      cortex form is "subcortical".
+    alternatives:
+      - name: subcortical_not_counted
+        criteria: {record_regex_all: ['hippocamp', '(?<!sub)cort(?:ex|ices|ical)']}
+
+  - id: q10-marmoset-2025
+    question: Find all marmoset datasets added to BIL in 2025.
+    answer_type: ids
+    criteria: {species: marmoset, bildate_year: "2025"}
+    traps: 3 marmoset spellings; "added" = Submission.bildate.
+
+  - id: q11-zeng-merfish
+    question: Find all MERFISH datasets contributed by Hongkui Zeng.
+    answer_type: ids
+    criteria: {technique: MERFISH, contributors: ["Zeng, Hongkui", "Hongkui Zeng"]}
+    traps: the name is stored as "Zeng, Hongkui", "Zeng, Hongkui " (trailing space) and "Hongkui Zeng".
+
+  - id: q12-ncbi-taxon-7955
+    question: Find all datasets from NCBI taxon 7955.
+    answer_type: ids
+    criteria: {species: zebrafish}
+    traps: 7955 is zebrafish, but most zebrafish records hold "brain" in the ncbitaxonomy field.
+    decided: >-
+      2026-12-09 (Kasia): answer by organism. The user cares about the organism, not how its taxon was
+      encoded at submission. For curators: only 2 of the 32 records hold 7955 in the ncbitaxonomy field.
+
+  - id: q13-invertebrates
+    question: Find all datasets from invertebrates.
+    answer_type: ids
+    criteria: {species: invertebrates}
+    traps: >-
+      "invertebrate" is not a stored value; the agent must pick the species. Ciona (sea squirt) is a
+      chordate, so an agent working from the taxonomy tree may wrongly leave it out. Two spellings for the
+      clonal raider ant. /stats counts specimens, not datasets.
+    decided: 2026-12-09 (Kasia) - Ciona is an invertebrate and is included.
+
+  - id: q14-human-techniques
+    question: Which techniques were used on human tissue, and how many datasets each?
+    answer_type: breakdown
+    criteria: {species: human}
+    breakdown_field: technique
+    traps: "case variants (PATCH-Seq / Patch-seq); placeholders (NA, #N/A)."
+    decided: >-
+      2026-12-09 (Kasia): case/whitespace variants are merged (PATCH-Seq into Patch-seq); "other" is kept
+      as its own technique.
+
+  - id: q15-download-ace-bar-sky
+    question: Where can I download dataset `ace-bar-sky`?
+    answer_type: download_url
+    bildid: ace-bar-sky
+    traps: the record holds a storage path (/bil/data/...), not a URL.

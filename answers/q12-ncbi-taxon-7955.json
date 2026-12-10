@@ -1,0 +1,53 @@
+{
+  "id": "q12-ncbi-taxon-7955",
+  "question": "Find all datasets from NCBI taxon 7955.",
+  "answer_type": "ids",
+  "computed": "2026-12-09",
+  "definition": {
+    "species": "zebrafish"
+  },
+  "traps": "7955 is zebrafish, but most zebrafish records hold \"brain\" in the ncbitaxonomy field.",
+  "decision": null,
+  "decided": "2026-12-09 (Kasia): answer by organism. The user cares about the organism, not how its taxon was encoded at submission. For curators: only 2 of the 32 records hold 7955 in the ncbitaxonomy field.",
+  "steps": [
+    "GET https://api.brainimagelibrary.org/query/specimen?species=zebrafish -> 32",
+    "intersection of the above -> 32 candidates",
+    "exact record checks: kept 32, excluded 0"
+  ],
+  "excluded": {},
+  "answer": [
+    "ace-can-tug",
+    "ace-can-use",
+    "ace-can-van",
+    "ace-can-vat",
+    "ace-can-vex",
+    "ace-can-vow",
+    "ace-can-wag",
+    "ace-can-war",
+    "ace-cap-hat",
+    "ace-cap-hen",
+    "ace-cap-hex",
+    "ace-cap-hid",
+    "ace-cap-hip",
+    "ace-cap-hit",
+    "ace-cap-hog",
+    "ace-cap-hop",
+    "ace-cap-hot",
+    "ace-cap-how",
+    "ace-cap-hub",
+    "ace-cap-hug",
+    "ace-cap-hum",
+    "ace-cap-hut",
+    "ace-cap-ice",
+    "ace-den-mud",
+    "ace-den-mug",
+    "ace-den-nab",
+    "ace-den-nag",
+    "ace-den-nap",
+    "ace-den-net",
+    "ace-den-new",
+    "ace-lip-can",
+    "ace-lip-cap"
+  ],
+  "n": 32
+}

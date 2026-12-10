@@ -1,0 +1,27 @@
+{
+  "id": "q15-download-ace-bar-sky",
+  "question": "Where can I download dataset `ace-bar-sky`?",
+  "answer_type": "download_url",
+  "computed": "2026-12-09",
+  "definition": null,
+  "traps": "the record holds a storage path (/bil/data/...), not a URL.",
+  "decision": null,
+  "decided": null,
+  "answer": {
+    "urls": [
+      "https://download.brainimagelibrary.org/36/b1/36b100524205d3bf/"
+    ],
+    "bildirectory": [
+      "/bil/data/36/b1/36b100524205d3bf"
+    ],
+    "datasets_sharing_path": [
+      "ace-bar-sky"
+    ]
+  },
+  "steps": [
+    "POST https://api.brainimagelibrary.org/retrieve {'bildids': ['ace-bar-sky']} -> Dataset.bildirectory = ['/bil/data/36/b1/36b100524205d3bf']",
+    "rule: /bil/data/<path> -> https://download.brainimagelibrary.org/<path>/",
+    "GET https://api.brainimagelibrary.org/query/dataset?bildirectory=%2Fbil%2Fdata%2F36%2Fb1%2F36b100524205d3bf -> 1 datasets use a path containing this one",
+    "HEAD https://download.brainimagelibrary.org/36/b1/36b100524205d3bf/ -> failed (ConnectError); not reachable from where this script ran, so the URL is derived, not confirmed"
+  ]
+}

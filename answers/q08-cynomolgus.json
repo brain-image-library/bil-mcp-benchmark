@@ -1,0 +1,33 @@
+{
+  "id": "q08-cynomolgus",
+  "question": "Find all datasets from cynomolgus monkeys (Macaca fascicularis).",
+  "answer_type": "ids",
+  "computed": "2026-12-09",
+  "definition": {
+    "species": "cynomolgus"
+  },
+  "traps": "BIL stores this species only as \"crab-eating macaque\"; \"cynomolgus\" and \"fascicularis\" find nothing.",
+  "decision": null,
+  "decided": null,
+  "steps": [
+    "GET https://api.brainimagelibrary.org/query/specimen?species=crab-eating+macaque -> 12",
+    "intersection of the above -> 12 candidates",
+    "exact record checks: kept 12, excluded 0"
+  ],
+  "excluded": {},
+  "answer": [
+    "ace-big-rag",
+    "ace-big-ran",
+    "ace-big-rat",
+    "ace-big-raw",
+    "ace-big-red",
+    "ace-big-rid",
+    "ace-big-rig",
+    "ace-big-rip",
+    "ace-big-rot",
+    "ace-big-row",
+    "ace-big-rub",
+    "ace-big-rug"
+  ],
+  "n": 12
+}

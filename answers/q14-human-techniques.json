@@ -1,0 +1,30 @@
+{
+  "id": "q14-human-techniques",
+  "question": "Which techniques were used on human tissue, and how many datasets each?",
+  "answer_type": "breakdown",
+  "computed": "2026-12-09",
+  "definition": {
+    "species": "human"
+  },
+  "traps": "case variants (PATCH-Seq / Patch-seq); placeholders (NA, #N/A).",
+  "decision": null,
+  "decided": "2026-12-09 (Kasia): case/whitespace variants are merged (PATCH-Seq into Patch-seq); \"other\" is kept as its own technique.",
+  "steps": [
+    "GET https://api.brainimagelibrary.org/query/specimen?species=human -> 1273",
+    "GET https://api.brainimagelibrary.org/query/specimen?species=homo+sapiens -> 574",
+    "intersection of the above -> 1847 candidates",
+    "exact record checks: kept 1847, excluded 0"
+  ],
+  "excluded": {},
+  "answer": {
+    "Patch-seq": 1721,
+    "other": 43,
+    "MERFISH": 40,
+    "DARTFISH": 36,
+    "histology": 7
+  },
+  "n_datasets": 1847,
+  "merge_notes": [
+    "'Patch-seq' merges spellings {'PATCH-Seq': 187, 'Patch-seq': 1534}"
+  ]
+}

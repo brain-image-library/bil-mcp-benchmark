@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "bil": {
+      "command": "bil-mcp",
+      "args": [],
+      "env": {
+        "BIL_RESULTS_DIR": "/app/results"
+      }
+    }
+  }
+}
